@@ -1,11 +1,87 @@
 /* Scorekeeper specific styles */
 
+.visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+}
+
+.scorekeeper-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.scorekeeper-header .page-title {
+    margin-bottom: 0;
+    font-size: clamp(1.75rem, 6vw, 2.5rem);
+    text-wrap: balance;
+}
+
+.scorekeeper-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.total-score-badge {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.total-score-badge strong {
+    font-size: 1.15rem;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.btn-subtle {
+    min-block-size: 36px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text-secondary);
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, scale 150ms ease;
+}
+
+.btn-subtle:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--text-primary);
+}
+
+.btn-subtle:active {
+    scale: 0.97;
+}
+
+/* Scoreboard */
 .scoreboard-container {
     display: flex;
     overflow-x: auto;
     gap: 8px;
-    padding: 10px 0;
-    margin-bottom: 30px;
+    padding: 6px 2px 12px;
+    margin-bottom: 14px;
     scroll-snap-type: x mandatory;
     scrollbar-width: none; /* Firefox */
 }
@@ -15,141 +91,433 @@
 }
 
 .frame {
-    flex: 0 0 calc(100% / 5); /* Show ~5 frames on screen */
+    flex: 0 0 82px;
+    width: 82px;
     background: var(--bg-surface);
-    border-radius: 8px;
-    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
     flex-direction: column;
     scroll-snap-align: start;
-    min-width: 60px;
+    cursor: pointer;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.frame.frame-10 {
+    flex: 0 0 118px;
+    width: 118px;
 }
 
 .frame.active {
     border-color: var(--accent-blue);
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
 }
 
 .frame-header {
     background: var(--bg-elevated);
     text-align: center;
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     font-family: var(--font-heading);
+    font-weight: 600;
     padding: 4px;
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
+    border-top-left-radius: 9px;
+    border-top-right-radius: 9px;
     color: var(--text-secondary);
+}
+
+.frame.active .frame-header {
+    color: var(--accent-blue);
 }
 
 .rolls {
     display: flex;
-    height: 30px;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    min-block-size: 38px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .roll {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
-    font-size: 1rem;
-    font-weight: bold;
-    border-right: 1px solid rgba(255,255,255,0.05);
+    position: relative;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .roll:last-child {
     border-right: none;
 }
 
+.roll.active-roll {
+    background: rgba(56, 189, 248, 0.12);
+    box-shadow: inset 0 0 0 2px var(--accent-blue);
+}
+
+.roll.is-editing {
+    background: var(--bg-elevated);
+}
+
+.roll-btn {
+    width: 100%;
+    height: 100%;
+    min-inline-size: 0;
+    padding: 4px 2px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+}
+
+.roll-btn[hidden] {
+    display: none;
+}
+
+.roll-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.roll-btn.is-strike {
+    color: var(--accent-purple);
+}
+
+.roll-btn.is-spare {
+    color: var(--accent-teal);
+}
+
+.roll-btn.is-gutter {
+    color: var(--text-muted);
+}
+
+.roll-btn.is-unplayable {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.roll-input {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 2px;
+    font: inherit;
+    font-family: var(--font-heading);
+    font-size: max(1rem, 1em);
+    font-weight: 700;
+    text-align: center;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 2px solid var(--accent-blue);
+    border-radius: 4px;
+    outline: none;
+}
+
+.roll-input[aria-invalid="true"] {
+    border-color: #fb7185;
+}
+
 .frame-score {
     flex: 1;
+    min-block-size: 38px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.2rem;
     font-family: var(--font-heading);
-    padding: 8px 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 6px 4px;
 }
 
+/* Quick numeric entry bar */
+.quick-entry-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: rgba(30, 30, 36, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.quick-entry-bar[hidden] {
+    display: none;
+}
+
+.quick-entry-label {
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-blue);
+}
+
+.quick-entry-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.quick-btn {
+    min-block-size: 36px;
+    min-inline-size: 40px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    font-family: var(--font-heading);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease, scale 150ms ease;
+}
+
+.quick-btn[hidden] {
+    display: none;
+}
+
+.quick-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.quick-btn:active {
+    scale: 0.96;
+}
+
+.quick-btn-accent {
+    background: var(--accent-gradient);
+    border-color: transparent;
+}
+
+/* Status & hint */
+.scorekeeper-status {
+    min-block-size: 1.4em;
+    text-align: center;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    text-wrap: pretty;
+}
+
+.scorekeeper-status.is-error {
+    color: #fb7185;
+}
+
+.scorekeeper-hint {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    line-height: 1.35;
+    text-wrap: pretty;
+}
 
 /* 10-Pin Triangle Interactive Layout */
 .pin-deck {
-    width: 280px;
-    height: 280px;
-    margin: 0 auto;
+    width: min(264px, 100%);
+    aspect-ratio: 1;
+    height: auto;
+    margin: 0 auto 14px;
     position: relative;
-    background: radial-gradient(circle, var(--bg-elevated) 0%, transparent 70%);
+    background: radial-gradient(circle, var(--bg-elevated) 0%, transparent 72%);
     border-radius: 50%;
-    margin-bottom: 30px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: box-shadow 150ms ease;
+}
+
+.pin-deck.is-dragging {
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 0 28px rgba(56, 189, 248, 0.18);
+}
+
+.pin-deck.is-disabled {
+    opacity: 0.55;
+}
+
+.drag-trail {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 1;
+}
+
+.drag-trail-line {
+    fill: none;
+    stroke: rgba(56, 189, 248, 0.55);
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .pin {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
+    padding: 0;
     border-radius: 50%;
+    border: 2px solid transparent;
     background: #fff;
     position: absolute;
+    z-index: 2;
+    translate: -50% -50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #000;
-    font-weight: bold;
+    color: #0f172a;
+    font-size: 0.95rem;
+    font-weight: 700;
     font-family: var(--font-heading);
     cursor: pointer;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5), inset 0 -4px 5px rgba(0,0,0,0.2);
-    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 -4px 5px rgba(0, 0, 0, 0.2);
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease,
+        box-shadow 180ms ease, scale 180ms cubic-bezier(0.175, 0.885, 0.32, 1.275),
+        opacity 180ms ease;
     user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.pin:hover:not(:disabled):not(.down) {
+    box-shadow: 0 6px 14px rgba(56, 189, 248, 0.32), inset 0 -4px 5px rgba(0, 0, 0, 0.2);
+}
+
+.pin:active:not(:disabled) {
+    scale: 0.92;
 }
 
 .pin.down {
     background: var(--bg-elevated);
+    color: var(--accent-blue);
+    border-color: var(--accent-blue);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), 0 0 10px rgba(56, 189, 248, 0.25);
+    scale: 0.86;
+}
+
+.pin.locked {
+    background: rgba(40, 40, 48, 0.45);
     color: var(--text-muted);
-    box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
-    transform: scale(0.85);
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    box-shadow: none;
+    opacity: 0.4;
+    scale: 0.78;
+    cursor: not-allowed;
 }
 
 /* Positioning Pins in a Triangle */
 /* Row 4 (Back) */
-.pin-7 { top: 10%; left: 15%; }
-.pin-8 { top: 10%; left: 38%; }
-.pin-9 { top: 10%; left: 62%; }
-.pin-10 { top: 10%; left: 85%; }
+.pin-7 { top: 13%; left: 15%; }
+.pin-8 { top: 13%; left: 38.3%; }
+.pin-9 { top: 13%; left: 61.7%; }
+.pin-10 { top: 13%; left: 85%; }
 
 /* Row 3 */
-.pin-4 { top: 35%; left: 26.5%; }
-.pin-5 { top: 35%; left: 50%; }
-.pin-6 { top: 35%; left: 73.5%; }
+.pin-4 { top: 37%; left: 26.7%; }
+.pin-5 { top: 37%; left: 50%; }
+.pin-6 { top: 37%; left: 73.3%; }
 
 /* Row 2 */
-.pin-2 { top: 60%; left: 38%; }
-.pin-3 { top: 60%; left: 62%; }
+.pin-2 { top: 61%; left: 38.3%; }
+.pin-3 { top: 61%; left: 61.7%; }
 
 /* Row 1 (Head Pin) */
-.pin-1 { top: 85%; left: 50%; margin-left: -20px; } /* Center horizontally */
-.pin-4, .pin-7 { margin-left: -20px; }
-.pin-2, .pin-8 { margin-left: -20px; }
-.pin-5 { margin-left: -20px; }
-.pin-3, .pin-9 { margin-left: -20px; }
-.pin-6, .pin-10 { margin-left: -20px; }
+.pin-1 { top: 85%; left: 50%; }
 
 /* Actions */
 .action-buttons {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 15px;
+    gap: 12px;
+    padding-bottom: 12px;
 }
 
-.action-buttons button {
-    background: rgba(255,255,255,0.1);
+.action-buttons .btn {
+    min-block-size: 44px;
+}
+
+.action-buttons button.secondary-action {
+    background: rgba(255, 255, 255, 0.1);
     color: var(--text-primary);
-    border: 1px solid rgba(255,255,255,0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.action-buttons button:hover {
-    background: rgba(255,255,255,0.2);
+.action-buttons button.secondary-action:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.18);
 }
 
 .action-buttons button.primary-action {
     background: var(--accent-gradient);
     border: none;
+}
+
+.action-buttons button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Focus visibility */
+:where(.pin, .roll-btn, .btn, .quick-btn, .btn-subtle):focus-visible {
+    outline: 3px solid var(--accent-blue);
+    outline-offset: 2px;
+}
+
+/* Coarse pointer touch target sizing */
+@media (pointer: coarse) {
+    .rolls {
+        min-block-size: 44px;
+    }
+
+    .quick-btn {
+        min-block-size: 44px;
+        min-inline-size: 44px;
+    }
+
+    .btn-subtle {
+        min-block-size: 44px;
+    }
+
+    .pin {
+        width: 44px;
+        height: 44px;
+    }
+
+    .action-buttons .btn {
+        min-block-size: 48px;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .pin,
+    .pin-deck,
+    .frame,
+    .roll-btn,
+    .quick-btn,
+    .btn-subtle {
+        transition: none;
+    }
+
+    .pin.down,
+    .pin.locked,
+    .pin:active:not(:disabled),
+    .quick-btn:active,
+    .btn-subtle:active {
+        scale: none;
+    }
 }

@@ -13,13 +13,15 @@
     <!-- CSS -->
     <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/scorekeeper.css">
+    <link rel="stylesheet" href="/assets/css/profile.css">
 </head>
 <body>
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Primary">
         <a href="/" class="nav-link" data-link>Home</a>
         <a href="/scorekeeper" class="nav-link" data-link>Scorekeeper</a>
         <a href="/live-match" class="nav-link" data-link>Live Match</a>
         <a href="/teams" class="nav-link" data-link>Teams</a>
+        <a href="/profile" class="nav-link" data-link>Profile</a>
     </nav>
 
     <main id="app-root">

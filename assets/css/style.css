@@ -24,6 +24,10 @@
     padding: 0;
 }
 
+html {
+    scroll-padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+}
+
 body {
     background-color: var(--bg-dark);
     color: var(--text-primary);
@@ -98,12 +102,15 @@ a {
     left: 0;
     width: 100%;
     height: var(--nav-height);
+    padding-inline: 8px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     background: rgba(30,30,36, 0.85);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     display: flex;
     justify-content: space-around;
     align-items: center;
+    gap: 4px;
     border-top: 1px solid rgba(255,255,255,0.05);
     z-index: 1000;
     view-transition-name: bottom-nav;
@@ -111,18 +118,27 @@ a {
 
 .nav-link {
     font-family: var(--font-heading);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 600;
     color: var(--text-secondary);
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    padding-inline: 4px;
     gap: 4px;
+    white-space: nowrap;
     transition: color 0.2s ease;
 }
 
 .nav-link:hover, .nav-link.active {
     color: var(--accent-teal);
+}
+
+:where(a, button, input):focus-visible {
+    outline: 3px solid var(--accent-blue);
+    outline-offset: 2px;
 }
 
 /* View Transitions API Animations */

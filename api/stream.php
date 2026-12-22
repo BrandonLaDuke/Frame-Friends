@@ -5,7 +5,7 @@
 require_once __DIR__ . '/../src/Database.php';
 
 // Turn off output buffering
-if (ob_get_level() > 0) {
+while (ob_get_level() > 0) {
     ob_end_clean();
 }
 
@@ -13,59 +13,40 @@ if (ob_get_level() > 0) {
 header('Content-Type: text/event-stream');
 header('Cache-Control: no-cache');
 header('Connection: keep-alive');
-
-// Only allow CORS for specific origins in production, allow all for local dev
 header('Access-Control-Allow-Origin: *');
 
-// We need a specific timestamp/microtime to start querying from
-// Default to 0 if not provided
 $since = isset($_GET['since']) ? (int)$_GET['since'] : 0;
 
 try {
     $db = Database::getInstance()->getConnection();
 } catch (Exception $e) {
-    // Send an error event to the client if DB connection fails
     echo "event: error\n";
     echo "data: " . json_encode(['message' => 'Database connection failed.']) . "\n\n";
     flush();
     exit;
 }
 
-// Helper to send data
 function send_event($data, $event_type = 'message') {
     echo "event: $event_type\n";
     echo "data: " . json_encode($data) . "\n\n";
-    ob_flush();
+    if (ob_get_level() > 0) {
+        ob_flush();
+    }
     flush();
 }
 
-// Ensure the script doesn't timeout
-set_time_limit(0);
-
-// Set max execution time to prevent phantom connections
-$start_time = time();
-$max_execution_time = 300; // 5 minutes max connection lifetime
-
-while (true) {
-    if (connection_aborted() || (time() - $start_time) > $max_execution_time) {
-        break;
-    }
-
+function poll_games(PDO $db, int &$since): void {
     try {
-        // Query games changed since last timestamp
-        // Depending on requirements we might also filter by an active user or team,
-        // but for now we stream basic game updates as requested.
-        $stmt = $db->prepare('SELECT id, user_id, frame_data, total_score, status, last_updated 
-                              FROM games 
-                              WHERE last_updated > :since 
+        $stmt = $db->prepare('SELECT id, user_id, frame_data, total_score, status, last_updated
+                              FROM games
+                              WHERE last_updated > :since
                               ORDER BY last_updated ASC');
-        $stmt->bindParam(':since', $since, PDO::PARAM_INT);
+        $stmt->bindValue(':since', $since, PDO::PARAM_INT);
         $stmt->execute();
         $games_updated = $stmt->fetchAll();
 
         if (count($games_updated) > 0) {
             foreach ($games_updated as $game) {
-                // Update 'since' pointer to the most recently updated record
                 if ((int)$game['last_updated'] > $since) {
                     $since = (int)$game['last_updated'];
                 }
@@ -74,13 +55,30 @@ while (true) {
                 'type' => 'games_update',
                 'payload' => $games_updated,
                 'last_updated' => $since
-            ]);
+            ], 'games_update');
         }
-        
     } catch (Exception $e) {
-        // We might want to send an error or log it quietly
+        // Ignore transient query issues
+    }
+}
+
+// On PHP built-in cli-server, respond in a single non-blocking poll so worker slots never deadlock
+if (PHP_SAPI === 'cli-server') {
+    echo "retry: 5000\n\n";
+    poll_games($db, $since);
+    flush();
+    exit;
+}
+
+set_time_limit(0);
+$start_time = time();
+$max_execution_time = 300; // 5 minutes max connection lifetime
+
+while (true) {
+    if (connection_aborted() || (time() - $start_time) > $max_execution_time) {
+        break;
     }
 
-    // Sleep for 1 second to avoid CPU hogging
+    poll_games($db, $since);
     sleep(1);
 }
